@@ -1,7 +1,12 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import useFollow from "../../hooks/useFollow";
 
 const RightPanel = () => {
+	const { follow, isPending } = useFollow();
+	const [pendingUserId, setPendingUserId] = useState(null);
+
     const { data: suggestedUsers } = useQuery({
 		queryKey: ["suggestedUsers"],
 		queryFn: async () => {
@@ -109,11 +114,11 @@ const RightPanel = () => {
 				
 				<div className="space-y-4">
 					{suggestedUsers?.slice(0, 5).map((user) => (
-						<div key={user._id} className="group cursor-pointer">
-							<Link to={`/profile/${user.username}`} className="block">
-								<div className="bg-gapshap-bg-card rounded-xl p-4 border border-gapshap-border hover:border-primary-500 transition-all duration-300 hover:shadow-card-hover">
-									<div className="flex items-center space-x-3">
-										<div className="relative">
+						<div key={user._id} className="group">
+							<div className="bg-gapshap-bg-card rounded-xl p-4 border border-gapshap-border hover:border-primary-500 transition-all duration-300 hover:shadow-card-hover">
+								<div className="flex items-center space-x-3">
+									<Link to={`/profile/${user.username}`} className="flex items-center space-x-3 flex-1 min-w-0">
+										<div className="relative flex-shrink-0">
 											<img
 												src={user.profileImg || "/avatar-placeholder.png"}
 												alt={user.fullName}
@@ -134,12 +139,24 @@ const RightPanel = () => {
 												</p>
 											)}
 										</div>
-										<button className="px-4 py-2 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700 transition-all duration-200 hover:scale-105 shadow-lg">
-											Follow
-										</button>
-									</div>
+									</Link>
+									<button
+										type="button"
+										disabled={isPending && pendingUserId === user._id}
+										onClick={(e) => {
+											e.preventDefault();
+											e.stopPropagation();
+											setPendingUserId(user._id);
+											follow(user._id, {
+												onSettled: () => setPendingUserId(null),
+											});
+										}}
+										className="px-4 py-2 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700 transition-all duration-200 hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex-shrink-0"
+									>
+										{isPending && pendingUserId === user._id ? "..." : "Follow"}
+									</button>
 								</div>
-							</Link>
+							</div>
 						</div>
 					))}
 					
