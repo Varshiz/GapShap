@@ -67,7 +67,7 @@ export const deletePost = async (req, res) => {
 		}
 
 		if (post.img) {
-			const imgId = post.img.split("/").pop().split(".")[0];
+			const imgId = post.img.split("/").pop().split(".")[0];//link=https://res.cloudinary.com/cognavi-beta/image/upload/v1757356511/student/65b0f855cdb8834e3895ee2c/resume/65b0f855cdb8834e3895ee2c68bf21ddf928c229eeb16e21.pdf
 			await cloudinary.uploader.destroy(imgId);
 		}
 
@@ -82,12 +82,13 @@ export const deletePost = async (req, res) => {
 
 export const commentOnPost = async (req, res) => {
 	try {
-		const { content, code, language } = req.body;
+		const { content, text } = req.body;
 		const postId = req.params.id;
 		const userId = req.user._id;
+		const commentText = (content ?? text ?? "").trim();
 
-		if (!content && !code) {
-			return res.status(400).json({ error: "Comment must have content or code" });
+		if (!commentText) {
+			return res.status(400).json({ error: "Comment text is required" });
 		}
 		const post = await Post.findById(postId);
 
@@ -95,7 +96,7 @@ export const commentOnPost = async (req, res) => {
 			return res.status(404).json({ error: "Post not found" });
 		}
 
-		const comment = { user: userId, text: content };
+		const comment = { user: userId, text: commentText };
 		// Optionally, you can extend the comment schema to support code/language in the future
 
 		post.comments.push(comment);
@@ -134,12 +135,14 @@ export const likeUnlikePost = async (req, res) => {
 			await User.updateOne({ _id: userId }, { $push: { likedPosts: postId } });
 			await post.save();
 
-			const notification = new Notification({
-				from: userId,
-				to: post.user,
-				type: "like",
-			});
-			await notification.save();
+			if (post.user.toString() !== userId.toString()) {
+				const notification = new Notification({
+					from: userId,
+					to: post.user,
+					type: "like",
+				});
+				await notification.save();
+			}
 
 			const updatedLikes = post.likes;
 			res.status(200).json(updatedLikes);

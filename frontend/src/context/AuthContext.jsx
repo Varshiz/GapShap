@@ -94,7 +94,9 @@ export const AuthProvider = ({ children }) => {
     const logout = async () => {
         try {
             await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-        } catch {}
+        } catch (error) {
+            console.error("Logout request failed:", error);
+        }
         setAuthUser(null);
     };
 

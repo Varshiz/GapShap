@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import Posts from "../../components/common/Posts";
 import ProfileHeaderSkeleton from "../../components/skeletons/ProfileHeaderSkeleton";
 import EditProfileModal from "./EditProfileModal";
-
-import { POSTS } from "../../utils/db/dummy";
 
 import { FaArrowLeft } from "react-icons/fa6";
 import { IoCalendarOutline } from "react-icons/io5";
@@ -35,13 +33,14 @@ const ProfilePage = () => {
 	const {
 		data: user,
 		isLoading,
-		refetch,
 		isRefetching,
 	} = useQuery({
-		queryKey: ["userProfile"],
+		queryKey: ["userProfile", username],
 		queryFn: async () => {
 			try {
-				const res = await fetch(`/api/users/profile/${username}`);
+				const res = await fetch(`/api/users/profile/${username}`, {
+					credentials: "include",
+				});
 				const data = await res.json();
 				if (!res.ok) {
 					throw new Error(data.error || "Something went wrong");
@@ -71,10 +70,6 @@ const ProfilePage = () => {
 		}
 	};
 
-	useEffect(() => {
-		refetch();
-	}, [username, refetch]);
-
 	return (
 		<>
 			<div className="flex-1 min-h-screen bg-gapshap-bg">
@@ -102,8 +97,6 @@ const ProfilePage = () => {
 									<div className="flex flex-col">
 										<h1 className="text-2xl font-bold text-white">{user?.fullName}</h1>
 										<div className="flex items-center gap-4 text-gray-400">
-											<span className="text-sm">{POSTS?.length} posts</span>
-											<div className="w-1 h-1 bg-gray-500 rounded-full"></div>
 											<span className="text-sm">@{user?.username}</span>
 										</div>
 									</div>

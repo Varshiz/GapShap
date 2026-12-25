@@ -137,7 +137,7 @@ const Sidebar = () => {
 					<div className="flex items-center space-x-4">
 						<div className="relative">
 							<img
-								src={authUser?.profilePic || "/avatar-placeholder.png"}
+								src={authUser?.profileImg || "/avatar-placeholder.png"}
 								alt="Profile"
 								className="w-12 h-12 rounded-full object-cover border-2 border-transparent group-hover:border-primary-500 transition-all duration-300 shadow-lg"
 							/>
