@@ -109,7 +109,7 @@ const CreatePost = () => {
 			<div className="flex items-center space-x-4 mb-8">
 				<div className="relative">
 					<img
-						src={authUser?.profilePic || "/avatar-placeholder.png"}
+						src={authUser?.profileImg || "/avatar-placeholder.png"}
 						alt="Profile"
 						className="w-12 h-12 rounded-full object-cover border-2 border-primary-500 shadow-lg"
 					/>
@@ -253,14 +253,14 @@ const CreatePost = () => {
 							</label>
 							<textarea
 								className="w-full px-5 py-4 bg-gapshap-bg-tertiary border border-gapshap-border rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 resize-none text-base"
-								placeholder="Share something with the dev community (Markdown supported) ✨"
+								placeholder="Share something with the dev community  ✨"
 								value={content}
 								onChange={(e) => setContent(e.target.value)}
 								rows={4}
 							/>
 							<div className="flex items-center gap-2 text-sm text-gray-400">
-								<span className="w-2 h-2 bg-primary-500 rounded-full"></span>
-								<span>Supports Markdown formatting</span>
+								{/* <span className="w-2 h-2 bg-primary-500 rounded-full"></span> */}
+								{/* <span>Supports Markdown formatting</span> */}
 							</div>
 						</div>
 

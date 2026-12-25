@@ -1,5 +1,4 @@
 import daisyui from "daisyui";
-import daisyUIThemes from "daisyui/src/theming/themes";
 /** @type {import('tailwindcss').Config} */
 export default {
 	content: [
@@ -140,7 +139,7 @@ export default {
 			},
 		},
 	},
-	plugins: [require("daisyui")],
+	plugins: [daisyui],
 	daisyui: {
 		themes: [
 			{

@@ -27,7 +27,6 @@ const Post = ({ post }) => {
 	const formattedDate = formatPostDate(post.createdAt);
 
 	const [hasVoted, setHasVoted] = useState(false);
-	const [selectedOption, setSelectedOption] = useState(null);
 	const [pollResults, setPollResults] = useState(post.poll?.options || []);
 	const [isVoting, setIsVoting] = useState(false);
 
@@ -104,7 +103,8 @@ const Post = ({ post }) => {
 			}
 		},
 		onSuccess: (updatedLikes) => {
-			queryClient.setQueryData(["posts"], (oldData) => {
+			queryClient.setQueriesData({ queryKey: ["posts"] }, (oldData) => {
+				if (!Array.isArray(oldData)) return oldData;
 				return oldData.map((p) => {
 					if (p._id === post._id) {
 						return { ...p, likes: updatedLikes };
@@ -127,7 +127,7 @@ const Post = ({ post }) => {
 						"Content-Type": "application/json",
 					},
 					credentials: "include",
-					body: JSON.stringify({ text: comment }),
+					body: JSON.stringify({ content: comment }),
 				});
 				const data = await res.json();
 
@@ -298,7 +298,7 @@ const Post = ({ post }) => {
 								<ReactMarkdown
 									children={post.content}
 									components={{
-										code({ node, inline, className, children, ...props }) {
+										code({ inline, className, children, ...props }) {
 											const match = /language-(\w+)/.exec(className || "");
 											return !inline && match ? (
 												<SyntaxHighlighter

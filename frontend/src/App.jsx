@@ -1,18 +1,18 @@
 import { Navigate, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { Toaster } from "react-hot-toast";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import LoginPage from "./pages/auth/login/LoginPage";
 import SignUpPage from "./pages/auth/signup/SignUpPage";
 import HomePage from "./pages/home/HomePage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import NotificationPage from "./pages/notification/NotificationPage";
 import RightPanel from "./components/common/RightPanel";
-import { useAuth } from "./context/AuthContext";
-import { useState } from "react";
-import { useEffect } from "react";
+import LoadingSpinner from "./components/common/LoadingSpinner";
+import { useState, useEffect } from "react";
 
 function AppContent() {
-    const { authUser, logout } = useAuth();
-	const [showFollowedTagsFeed, setShowFollowedTagsFeed] = useState(false);
+    const { authUser, loading, logout } = useAuth();
+	const [, setShowFollowedTagsFeed] = useState(false);
 
     useEffect(() => {
         const onLogout = async () => {
@@ -22,8 +22,17 @@ function AppContent() {
         return () => window.removeEventListener("app:logout", onLogout);
     }, [logout]);
 
+	if (loading) {
+		return (
+			<div className="min-h-screen bg-gapshap-bg flex items-center justify-center">
+				<LoadingSpinner size="lg" />
+			</div>
+		);
+	}
+
 	return (
 		<div className="min-h-screen bg-gapshap-bg text-white">
+			<Toaster position="top-right" />
 			<Routes>
                 {/* Public routes redirect to home if already logged in */}
                 <Route

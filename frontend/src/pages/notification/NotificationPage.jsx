@@ -14,7 +14,7 @@ const NotificationPage = () => {
 		queryKey: ["notifications"],
 		queryFn: async () => {
 			try {
-				const res = await fetch("/api/notifications");
+				const res = await fetch("/api/notifications", { credentials: "include" });
 				const data = await res.json();
 				if (!res.ok) throw new Error(data.error || "Something went wrong");
 				return data;
@@ -29,6 +29,7 @@ const NotificationPage = () => {
 			try {
 				const res = await fetch("/api/notifications", {
 					method: "DELETE",
+					credentials: "include",
 				});
 				const data = await res.json();
 
@@ -62,7 +63,7 @@ const NotificationPage = () => {
 		}
 	};
 
-	const getNotificationText = (type, username) => {
+	const getNotificationText = (type) => {
 		switch (type) {
 			case "follow":
 				return "started following you";
@@ -204,7 +205,7 @@ const NotificationPage = () => {
 													<span className="font-medium text-white">
 														{notification.from.fullName}
 													</span>{" "}
-													{getNotificationText(notification.type, notification.from.username)}
+													{getNotificationText(notification.type)}
 												</p>
 											</Link>
 										</div>

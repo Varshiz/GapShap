@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import useFollow from "../../hooks/useFollow";
 
 const RightPanel = () => {
-	const { authUser } = useAuth();
+	const { follow, isPending } = useFollow();
+	const [pendingUserId, setPendingUserId] = useState(null);
 
     const { data: suggestedUsers } = useQuery({
 		queryKey: ["suggestedUsers"],
@@ -20,7 +22,7 @@ const RightPanel = () => {
 		},
 	});
 
-    const { data: trendingTopics } = useQuery({
+    const { data: allPosts } = useQuery({
 		queryKey: ["trendingTopics"],
 		queryFn: async () => {
 			try {
@@ -34,6 +36,21 @@ const RightPanel = () => {
 			}
 		},
 	});
+
+	const tagCounts = (allPosts || []).reduce((acc, post) => {
+		(post.tags || []).forEach((tag) => {
+			const normalized = tag.trim();
+			if (normalized) {
+				acc[normalized] = (acc[normalized] || 0) + 1;
+			}
+		});
+		return acc;
+	}, {});
+
+	const trendingTopics = Object.entries(tagCounts)
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, 5)
+		.map(([name, postCount]) => ({ name, postCount }));
 
     return (
         <div className="w-80 min-h-screen bg-gapshap-bg-secondary border-l border-gapshap-border p-8 flex flex-col animate-slide-in-right backdrop-blur-sm">
@@ -56,19 +73,19 @@ const RightPanel = () => {
 				</div>
 				
 				<div className="space-y-3">
-					{trendingTopics?.slice(0, 5).map((topic, idx) => (
-						<div key={topic._id || idx} className="group cursor-pointer">
+					{trendingTopics.map((topic) => (
+						<div key={topic.name} className="group cursor-pointer">
 							<div className="bg-gapshap-bg-card rounded-xl p-4 border border-gapshap-border hover:border-primary-500 transition-all duration-300 hover:shadow-card-hover">
 								<div className="flex items-start justify-between mb-2">
 									<span className="text-sm font-medium text-white group-hover:text-primary-400 transition-colors duration-200">
-										#{topic.name || `topic${idx + 1}`}
+										#{topic.name}
 									</span>
 									<span className="text-xs text-gray-400 bg-gapshap-bg-hover px-2 py-1 rounded-full">
-										{topic.postCount || Math.floor(Math.random() * 100) + 10} posts
+										{topic.postCount} {topic.postCount === 1 ? "post" : "posts"}
 									</span>
 								</div>
 								<p className="text-xs text-gray-400 line-clamp-2">
-									{topic.description || "Join the conversation about this trending topic in the developer community."}
+									Join the conversation about #{topic.name} in the developer community.
 								</p>
 							</div>
 						</div>
@@ -97,11 +114,11 @@ const RightPanel = () => {
 				
 				<div className="space-y-4">
 					{suggestedUsers?.slice(0, 5).map((user) => (
-						<div key={user._id} className="group cursor-pointer">
-							<Link to={`/profile/${user.username}`} className="block">
-								<div className="bg-gapshap-bg-card rounded-xl p-4 border border-gapshap-border hover:border-primary-500 transition-all duration-300 hover:shadow-card-hover">
-									<div className="flex items-center space-x-3">
-										<div className="relative">
+						<div key={user._id} className="group">
+							<div className="bg-gapshap-bg-card rounded-xl p-4 border border-gapshap-border hover:border-primary-500 transition-all duration-300 hover:shadow-card-hover">
+								<div className="flex items-center space-x-3">
+									<Link to={`/profile/${user.username}`} className="flex items-center space-x-3 flex-1 min-w-0">
+										<div className="relative flex-shrink-0">
 											<img
 												src={user.profileImg || "/avatar-placeholder.png"}
 												alt={user.fullName}
@@ -122,12 +139,24 @@ const RightPanel = () => {
 												</p>
 											)}
 										</div>
-										<button className="px-4 py-2 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700 transition-all duration-200 hover:scale-105 shadow-lg">
-											Follow
-										</button>
-									</div>
+									</Link>
+									<button
+										type="button"
+										disabled={isPending && pendingUserId === user._id}
+										onClick={(e) => {
+											e.preventDefault();
+											e.stopPropagation();
+											setPendingUserId(user._id);
+											follow(user._id, {
+												onSettled: () => setPendingUserId(null),
+											});
+										}}
+										className="px-4 py-2 bg-primary-600 text-white text-xs font-medium rounded-lg hover:bg-primary-700 transition-all duration-200 hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex-shrink-0"
+									>
+										{isPending && pendingUserId === user._id ? "..." : "Follow"}
+									</button>
 								</div>
-							</Link>
+							</div>
 						</div>
 					))}
 					

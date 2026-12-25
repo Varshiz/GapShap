@@ -1,12 +1,30 @@
-# React + Vite
+# GapShap Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend for **GapShap**, a developer community social platform.
 
-Currently, two official plugins are available:
+For full-stack setup (including MongoDB, Cloudinary, and backend instructions), see the [root README](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## Expanding the ESLint configuration
+- **React 18** + **Vite 5**
+- **React Router 6** for client-side routing
+- **TanStack React Query 5** for data fetching and caching
+- **Tailwind CSS 3** + **DaisyUI 4** (custom `gapshap` dark theme)
+- **react-hot-toast** for toast notifications
+- **react-markdown** + **react-syntax-highlighter** for Markdown and code blocks
 
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Scripts
+
+Run from `frontend/`:
+
+```bash
+npm install      # Install dependencies
+npm run dev      # Start Vite dev server (http://localhost:5173)
+npm run lint     # Run ESLint
+npm run build    # Build production bundle to dist/
+npm run preview  # Preview the production build
+```
+
+## API Proxy
+
+In development, `vite.config.js` proxies `/api` requests to `http://localhost:5000`, so make sure the backend server is running from the project root (`npm run dev`).

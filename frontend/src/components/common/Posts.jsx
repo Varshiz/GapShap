@@ -1,7 +1,6 @@
 import Post from "./Post";
 import PostSkeleton from "../skeletons/PostSkeleton";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { FaGhost, FaRedo } from "react-icons/fa";
 
 const Posts = ({ feedType, username, userId, tag }) => {
@@ -45,10 +44,6 @@ const Posts = ({ feedType, username, userId, tag }) => {
 			}
 		},
 	});
-
-	useEffect(() => {
-		refetch();
-	}, [feedType, refetch, username, tag]);
 
 	const getEmptyStateMessage = () => {
 		switch (feedType) {
