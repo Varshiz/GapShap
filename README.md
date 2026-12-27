@@ -127,3 +127,8 @@ The app will be available on `http://localhost:5000` (or your configured `PORT`)
 | `npm --prefix frontend run build` | Build production bundle into `frontend/dist` |
 | `npm --prefix frontend run preview` | Preview the production build locally |
 | `npm --prefix frontend run lint` | Run ESLint across the frontend |
+
+
+
+```bash
+Thanks 😊❤️
